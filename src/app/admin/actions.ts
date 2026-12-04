@@ -11,7 +11,7 @@ import { normalizeIdentity } from "@/lib/domain/identity";
 import { formatCodeSerial } from "@/lib/domain/voting-code";
 import { AdminAuthError, requireAdminAction, type AdminSession } from "@/lib/server/admin-auth";
 import { generateCodes, importVotersCsv, replaceCode } from "@/lib/server/admin-service";
-import { ConfigError, getCodeSecrets, getPrimaryEventSlug } from "@/lib/server/env";
+import { ConfigError, allowEventReset, getCodeSecrets, getPrimaryEventSlug } from "@/lib/server/env";
 import { hashRateLimitKey } from "@/lib/server/crypto";
 import { logError } from "@/lib/server/log";
 import { applyRateLimits } from "@/lib/server/rate-limit";
@@ -152,6 +152,29 @@ export async function transitionEventAction(_prev: ActionState, formData: FormDa
     return input.toStatus === "CLOSED"
       ? `${TRANSITION_MESSAGES.CLOSED} Final ballot count: ${result.ballots_cast ?? 0}.`
       : TRANSITION_MESSAGES[input.toStatus];
+  });
+}
+
+/**
+ * Demo reset: back to DRAFT, all ballots erased. Only available when the
+ * server is started with ALLOW_EVENT_RESET=true; the database function also
+ * checks the admin allowlist and the typed confirmation.
+ */
+export async function resetEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return run(async (admin) => {
+    if (!allowEventReset()) {
+      return { status: "error", message: "Demo reset is disabled. Set ALLOW_EVENT_RESET=true on the server to enable it." };
+    }
+    const eventId = uuidField.parse(field(formData, "eventId"));
+    const confirm = field(formData, "confirm").trim();
+    if (confirm !== "RESET") return { status: "error", message: "Type RESET (in capitals) to confirm." };
+    const result = await admin.rpc.call<{ ballots_deleted: number; voters_reset: number; self_registered_voters_deleted: number }>(
+      "admin_reset_event",
+      { p_event_id: eventId, p_confirm: confirm },
+    );
+    return `Event reset to DRAFT. ${result.ballots_deleted} ballots erased; ${
+      result.voters_reset + result.self_registered_voters_deleted
+    } voters can vote again. Open voting when you are ready.`;
   });
 }
 

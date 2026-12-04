@@ -118,7 +118,7 @@ Every ballot holds `FOR SHARE` on the event row until it commits. Closing (`admi
 | CSRF / origin | Vote and export endpoints require an `Origin` header matching the host or `NEXT_PUBLIC_APP_URL`, and `application/json` bodies (vote API). Server Actions re-check the origin in addition to Next.js's built-in check. Mutations are never GET. |
 | Input validation | Strict Zod schemas (unknown keys such as `weight` are rejected) and re-validation inside the SQL functions. Request bodies are size-limited. |
 | Rate limiting | Database-backed fixed windows keyed by HMACs, never raw IPs or identities (see below). |
-| Secrets | The service role key and code secrets are server-only. The browser never talks to Supabase. |
+| Secrets | The Supabase secret key (`sb_secret_`, or legacy service_role) and code secrets are server-only. The browser never talks to Supabase. |
 | Logging | Server logs contain event names and outcome codes only; no names, USNs, faculty IDs, codes, selections or IPs. |
 | Caching | API, `/admin`, `/vote` and `/success` responses are `no-store`; every Supabase request uses `cache: "no-store"`. |
 | Headers | CSP, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, HSTS, strict referrer policy. |
@@ -180,12 +180,12 @@ tests/
    - the SQL Editor: paste and run each file in `supabase/migrations/` in order.
 
    This creates the schema, the `participant-photos` storage bucket and its policies, and seeds the `freshers-2026` event with its 12 participants.
-3. **API settings** (Project Settings → API / Data API): keep the `public` schema exposed. Copy the project URL, the anon (or publishable) key and the service_role (or secret) key.
+3. **API keys** (Dashboard → Connect, or Settings → API Keys): keep the `public` schema exposed in the Data API settings. Copy the project URL, the **publishable** key (`sb_publishable_...`) and a **secret** key (`sb_secret_...`) into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`. The legacy JWT keys still work under `NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` as fallbacks, but Supabase is deprecating them.
 4. **Auth settings** (Authentication → Sign In / Providers):
    - Email provider enabled.
    - **Disable "Allow new users to sign up"**: admins are created with the script below, and nobody else needs an account.
    - Set the Site URL to your Vercel URL.
-5. **Create the first admin** (needs `.env.local` with the URL and service role key):
+5. **Create the first admin** (needs `.env.local` with the URL and secret key):
    ```bash
    npm run create-admin -- --email organiser@example.com
    ```
@@ -213,7 +213,7 @@ Useful scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
 
 1. Push the repository to GitHub and import it in Vercel (framework preset: Next.js; build command `next build`; Node.js 22 or newer).
 2. Add the environment variables from `.env.example` for Production (and Preview if used):
-   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VOTER_CODE_HMAC_SECRET`, `VOTER_CODE_ENCRYPTION_KEY`, `NEXT_PUBLIC_APP_URL` (your production URL), `EVENT_SLUG=freshers-2026`, `ALLOW_TEST_EVENT_VOTING=false`.
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (mark it Sensitive), `VOTER_CODE_HMAC_SECRET`, `VOTER_CODE_ENCRYPTION_KEY`, `NEXT_PUBLIC_APP_URL` (your production URL), `EVENT_SLUG=freshers-2026`, `ALLOW_TEST_EVENT_VOTING=false`.
    - The Vercel Supabase integration can fill in the Supabase variables.
    - Use the **same** code secrets everywhere that shares the database; changing them invalidates issued codes.
    - Do not point Preview deployments at the production database unless you intend to.
@@ -238,6 +238,11 @@ Vercel sets `x-forwarded-for` / `x-real-ip` itself, so IP-based rate limits cann
 2. Watch the ballot count and participation on the dashboard (auto-refreshes) and `/projector`.
 3. Lost slip: in `/admin/codes`, **Replace** the voter's unused code and print the replacement. A slip handed to the wrong person: **Revoke** it. Late eligible voter: import them and assign a new code.
 4. A voter who sees "already submitted" has voted; the same USN cannot vote again with any code.
+
+**Demos and rehearsals (reset)**
+- Set `ALLOW_EVENT_RESET=true` and restart the server (or redeploy on Vercel). A **Demo reset** card appears on `/admin`.
+- Type `RESET` and confirm. The event returns to DRAFT and all ballots and votes are erased, so the same USNs and faculty names can vote again. Candidate names, photos, settings and imported voters are kept; self-registered voters and used codes are removed. Each reset is recorded in the audit log (migration `20261204000800_demo_reset.sql`).
+- **Set `ALLOW_EVENT_RESET=false` before the real ceremony**, so real votes cannot be erased by accident.
 
 **After voting**
 1. Dashboard → **Close voting** (irreversible; waits for ballots in progress).
@@ -283,7 +288,7 @@ Database tests always use separate test events (`service_create_test_event`, slu
 npm run load-test -- --base-url https://your-app.vercel.app --voters 180
 ```
 
-The script creates its own test event, imports 180 voters and codes, fires all 180 voters simultaneously (verify + submit, all from one IP like shared Wi-Fi), replays 20 duplicate attacks, closes the event, verifies ballots = 180, votes = 720, consistent counters and per-candidate tallies equal to what was submitted, then purges the test event (`--keep` to keep it). It needs `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and the two code secrets (same values as the app) in the environment or `.env.local`. Set `ALLOW_TEST_EVENT_VOTING=false` again afterwards.
+The script creates its own test event, imports 180 voters and codes, fires all 180 voters simultaneously (verify + submit, all from one IP like shared Wi-Fi), replays 20 duplicate attacks, closes the event, verifies ballots = 180, votes = 720, consistent counters and per-candidate tallies equal to what was submitted, then purges the test event (`--keep` to keep it). It needs `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` and the two code secrets (same values as the app) in the environment or `.env.local`. Set `ALLOW_TEST_EVENT_VOTING=false` again afterwards.
 
 ### Fully local stack without Docker (optional)
 

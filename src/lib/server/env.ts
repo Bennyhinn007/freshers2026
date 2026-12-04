@@ -22,29 +22,47 @@ function read(...names: string[]): string | undefined {
   return undefined;
 }
 
+/**
+ * Supabase key variable names, in priority order. The new key format
+ * (sb_publishable_ / sb_secret_) comes first; legacy JWT names are fallbacks.
+ * Exported so the proxy and CLI scripts resolve keys identically.
+ */
+export const SUPABASE_URL_VARS = ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL"] as const;
+export const SUPABASE_PUBLISHABLE_KEY_VARS = [
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  "SUPABASE_ANON_KEY",
+] as const;
+export const SUPABASE_SECRET_KEY_VARS = ["SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"] as const;
+
 export interface SupabaseConfig {
   url: string;
+  /** Publishable key (or legacy anon key): low privilege, anon/authenticated roles. */
   anonKey: string;
 }
 
 export function getSupabaseConfig(): SupabaseConfig {
-  const url = read("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL");
-  const anonKey = read(
-    "SUPABASE_ANON_KEY",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-  );
+  const url = read(...SUPABASE_URL_VARS);
+  const anonKey = read(...SUPABASE_PUBLISHABLE_KEY_VARS);
   const missing: string[] = [];
   if (!url) missing.push("NEXT_PUBLIC_SUPABASE_URL");
-  if (!anonKey) missing.push("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  if (!anonKey) missing.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
   if (missing.length) throw new ConfigError(missing);
   if (!/^https?:\/\//.test(url!)) throw new ConfigError(["NEXT_PUBLIC_SUPABASE_URL (must be a URL)"]);
+  if (/^sb_secret_/.test(anonKey!)) {
+    throw new ConfigError(["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (contains a secret key; use the sb_publishable_ key)"]);
+  }
   return { url: url!.replace(/\/+$/, ""), anonKey: anonKey! };
 }
 
+/** Secret key (or legacy service_role key): server-only, service_role database role. */
 export function getServiceRoleKey(): string {
-  const key = read("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY");
-  if (!key) throw new ConfigError(["SUPABASE_SERVICE_ROLE_KEY"]);
+  const key = read(...SUPABASE_SECRET_KEY_VARS);
+  if (!key) throw new ConfigError(["SUPABASE_SECRET_KEY"]);
+  if (/^sb_publishable_/.test(key)) {
+    throw new ConfigError(["SUPABASE_SECRET_KEY (contains a publishable key; use the sb_secret_ key)"]);
+  }
   return key;
 }
 
@@ -75,6 +93,14 @@ export function getPrimaryEventSlug(): string {
 /** Test events (slug "test-...") are only votable when explicitly enabled. */
 export function allowTestEventVoting(): boolean {
   return read("ALLOW_TEST_EVENT_VOTING") === "true";
+}
+
+/**
+ * Demo reset (wipes ballots, back to DRAFT). Off unless explicitly enabled;
+ * set ALLOW_EVENT_RESET=false (or remove it) before the real ceremony.
+ */
+export function allowEventReset(): boolean {
+  return read("ALLOW_EVENT_RESET") === "true";
 }
 
 /** Canonical public URL, used for QR codes and as an extra allowed origin. */

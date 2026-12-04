@@ -16,7 +16,7 @@
  *
  * Requirements
  *   - The app at --base-url must run with ALLOW_TEST_EVENT_VOTING=true.
- *   - Env (or .env.local): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+ *   - Env (or .env.local): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (sb_secret_...),
  *     VOTER_CODE_HMAC_SECRET and VOTER_CODE_ENCRYPTION_KEY, identical to the app's.
  *   - Rate limits: N voters make ~2N requests from one IP; keep
  *     RATE_LIMIT_IP_REQUESTS above that (default 2000 per 10 minutes).
@@ -45,7 +45,7 @@ const voterCount = Number(arg("voters", "180"));
 const keep = arg("keep") === "true";
 const attackCount = 10;
 
-const supabase = createClient(env("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"), {
+const supabase = createClient(env("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL"), env("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 const hmacSecret = env("VOTER_CODE_HMAC_SECRET");

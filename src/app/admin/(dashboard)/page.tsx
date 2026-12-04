@@ -13,9 +13,10 @@ import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { LoadingBlock } from "@/components/site/notices";
 import { PageContainer, PageTitle } from "@/components/site/page-container";
 import { StatusBadge } from "@/components/site/status-badge";
-import { updateSettingsAction } from "@/app/admin/actions";
+import { resetEventAction, updateSettingsAction } from "@/app/admin/actions";
 import { requireAdminPage } from "@/lib/server/admin-auth";
 import { loadAuditLogs, loadDashboard } from "@/lib/server/admin-data";
+import { allowEventReset } from "@/lib/server/env";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
@@ -136,6 +137,34 @@ async function Dashboard() {
           </CardContent>
         </Card>
       </section>
+
+      {allowEventReset() ? (
+        <Card className="border-destructive/40">
+          <CardHeader>
+            <CardTitle>Demo reset</CardTitle>
+            <CardDescription>
+              Returns the event to DRAFT and erases every ballot, so the same USNs and faculty names can vote again. Candidate names,
+              photos, settings and imported voters are kept; self-registered voters and used codes are removed. The reset is recorded in
+              the audit log. Turn this off (ALLOW_EVENT_RESET=false) before the real ceremony.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ActionForm
+              action={resetEventAction}
+              confirmMessage={`Erase all ${dashboard.ballotsCast} ballots and return the event to DRAFT? This cannot be undone.`}
+            >
+              <input type="hidden" name="eventId" value={event.id} />
+              <div className="space-y-2">
+                <Label htmlFor="confirm">Type RESET to confirm</Label>
+                <Input id="confirm" name="confirm" autoComplete="off" required className="w-40 font-mono" placeholder="RESET" />
+              </div>
+              <SubmitButton variant="destructive" pendingLabel="Resetting...">
+                Reset event for a new demo
+              </SubmitButton>
+            </ActionForm>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">

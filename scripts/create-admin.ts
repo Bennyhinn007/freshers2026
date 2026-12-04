@@ -10,7 +10,8 @@
  * 2. Adds the user to the admin allowlist (public.admin_users) through the
  *    service_role-only function service_grant_admin.
  *
- * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (env or .env.local).
+ * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (sb_secret_...) in the
+ * environment or .env.local. The legacy SUPABASE_SERVICE_ROLE_KEY is a fallback.
  */
 import { existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -34,7 +35,9 @@ async function main() {
   const email = arg("email")?.trim().toLowerCase();
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Pass --email <address>");
 
-  const supabase = createClient(env("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"), {
+  const secretKey = env("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY");
+  if (secretKey.startsWith("sb_publishable_")) throw new Error("SUPABASE_SECRET_KEY contains a publishable key; use the sb_secret_ key.");
+  const supabase = createClient(env("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL"), secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
