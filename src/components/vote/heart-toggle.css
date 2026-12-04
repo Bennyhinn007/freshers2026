@@ -1,0 +1,86 @@
+/*
+  From Uiverse.io by catraco - https://uiverse.io/catraco/plastic-moth-91
+  MIT License, Copyright (c) catraco (Catraco)
+
+  Adapted for FORTIS 2026: class names are prefixed with "fortis-heart-", and
+  the checked state comes from the parent candidate card
+  ([data-selected="true"]) instead of a nested <input type="checkbox">, because
+  the card itself is the clickable radio. Look and animations are unchanged.
+*/
+
+.fortis-heart-container {
+  --heart-color: rgb(255, 91, 137);
+  position: relative;
+  width: 50px;
+  height: 50px;
+  transition: 0.3s;
+}
+
+.fortis-heart-container .fortis-heart-svg-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.fortis-heart-container .fortis-heart-svg-outline,
+.fortis-heart-container .fortis-heart-svg-filled {
+  fill: var(--heart-color);
+  position: absolute;
+}
+
+.fortis-heart-container .fortis-heart-svg-filled {
+  animation: fortis-heart-keyframes-svg-filled 1s;
+  display: none;
+}
+
+.fortis-heart-container .fortis-heart-svg-celebrate {
+  position: absolute;
+  animation: fortis-heart-keyframes-svg-celebrate 0.5s;
+  animation-fill-mode: forwards;
+  display: none;
+  stroke: var(--heart-color);
+  fill: var(--heart-color);
+  stroke-width: 2px;
+}
+
+.fortis-heart-container[data-checked="true"] .fortis-heart-svg-container .fortis-heart-svg-filled {
+  display: block;
+}
+
+.fortis-heart-container[data-checked="true"] .fortis-heart-svg-container .fortis-heart-svg-celebrate {
+  display: block;
+}
+
+@keyframes fortis-heart-keyframes-svg-filled {
+  0% {
+    transform: scale(0);
+  }
+
+  25% {
+    transform: scale(1.2);
+  }
+
+  50% {
+    transform: scale(1);
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes fortis-heart-keyframes-svg-celebrate {
+  0% {
+    transform: scale(0);
+  }
+
+  50% {
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+    display: none;
+  }
+}

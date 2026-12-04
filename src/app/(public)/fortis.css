@@ -1,0 +1,486 @@
+/* =============================================================================
+   FORTIS 2026 - modern editorial luxury
+   Warm Ivory #F5F2EB (60%) · Muted Sand #E5DED2 (30%) · Muted Imperial Gold #B79858 (10%, accents)
+   Espresso #382E25 (type, CTAs) · Stone Grey #817970 (secondary type) · Soft Porcelain #FCFBF8 (cards)
+   Cinzel is reserved for the FORTIS 2026 wordmark (.fortis-brand); everything else is Plus Jakarta Sans.
+   ============================================================================= */
+
+.fortis {
+  --fx-ivory: #f5f2eb;
+  --fx-sand: #e5ded2;
+  --fx-sand-soft: #ede8df;
+  --fx-gold: #b79858;
+  --fx-espresso: #382e25;
+  --fx-stone: #817970;
+  --fx-porcelain: #fcfbf8;
+  --fx-hairline: rgb(56 46 37 / 0.1);
+  --fx-hairline-strong: rgb(56 46 37 / 0.18);
+  --fx-danger: #9c4a2f;
+  --fx-shadow: 0 1px 2px rgb(56 46 37 / 0.04), 0 10px 30px -18px rgb(56 46 37 / 0.22);
+  --fx-shadow-lift: 0 2px 6px rgb(56 46 37 / 0.06), 0 22px 44px -24px rgb(56 46 37 / 0.35);
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Legacy aliases used by Tailwind arbitrary values in components. */
+  --fx-bronze: var(--fx-espresso);
+  --fx-bronze-soft: var(--fx-stone);
+  --fx-silk: var(--fx-sand);
+  --fx-border: var(--fx-hairline);
+  --fx-gold-deep: var(--fx-stone);
+
+  /* Re-map shadcn tokens inside the public site. */
+  --background: var(--fx-ivory);
+  --foreground: var(--fx-espresso);
+  --card: var(--fx-porcelain);
+  --card-foreground: var(--fx-espresso);
+  --popover: var(--fx-porcelain);
+  --popover-foreground: var(--fx-espresso);
+  --primary: var(--fx-espresso);
+  --primary-foreground: var(--fx-porcelain);
+  --secondary: var(--fx-sand);
+  --secondary-foreground: var(--fx-espresso);
+  --muted: var(--fx-sand);
+  --muted-foreground: var(--fx-stone);
+  --accent: var(--fx-sand);
+  --accent-foreground: var(--fx-espresso);
+  --border: var(--fx-hairline);
+  --input: var(--fx-hairline-strong);
+  --ring: var(--fx-gold);
+
+  font-family: var(--font-jakarta), var(--app-font-sans);
+  color: var(--fx-espresso);
+  background-color: var(--fx-ivory);
+  /* Paper grain: tiny, warm, ~5% opacity fractal noise. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fortis ::selection {
+  background: rgb(183 152 88 / 0.28);
+}
+
+/* Typography ------------------------------------------------------------------ */
+.fortis-brand {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--fx-espresso);
+}
+.fortis-heading {
+  font-family: var(--font-jakarta), var(--app-font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--fx-espresso);
+}
+.fortis-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fx-stone);
+}
+.fortis-eyebrow::before {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: var(--fx-gold);
+}
+.fortis-gold-text {
+  color: var(--fx-gold);
+}
+.fortis-muted {
+  color: var(--fx-stone);
+}
+
+.fortis-rule {
+  height: 1px;
+  border: 0;
+  background: var(--fx-hairline-strong);
+}
+
+/* Surfaces ---------------------------------------------------------------------- */
+.fortis-panel {
+  background: var(--fx-porcelain);
+  border: 1px solid var(--fx-hairline);
+  border-radius: 1rem;
+  box-shadow: var(--fx-shadow);
+}
+.fortis-silk {
+  background: var(--fx-sand-soft);
+  border-radius: 1rem;
+}
+
+/* Forms ------------------------------------------------------------------------- */
+.fortis-input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--fx-hairline-strong);
+  background: var(--fx-porcelain);
+  color: var(--fx-espresso);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.fortis-input::placeholder {
+  color: rgb(129 121 112 / 0.7);
+  font-weight: 400;
+}
+.fortis-input:hover:not(:disabled) {
+  border-color: rgb(56 46 37 / 0.3);
+}
+.fortis-input:focus {
+  outline: none;
+  border-color: var(--fx-espresso);
+  box-shadow: 0 0 0 4px rgb(183 152 88 / 0.18);
+}
+.fortis-input[aria-invalid="true"] {
+  border-color: var(--fx-danger);
+  box-shadow: 0 0 0 4px rgb(156 74 47 / 0.1);
+}
+
+/* Buttons ----------------------------------------------------------------------- */
+.fortis-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.25rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--fx-porcelain);
+  background: var(--fx-espresso);
+  box-shadow: 0 10px 24px -14px rgb(56 46 37 / 0.8);
+  transition: transform 200ms var(--fx-ease), box-shadow 200ms ease, background 200ms ease, opacity 200ms ease;
+}
+.fortis-btn::after {
+  content: "→";
+  font-weight: 500;
+  transition: transform 220ms var(--fx-ease);
+}
+.fortis-btn[data-plain="true"]::after {
+  content: none;
+}
+.fortis-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #2c241d;
+  box-shadow: 0 16px 30px -16px rgb(56 46 37 / 0.85);
+}
+.fortis-btn:hover:not(:disabled)::after {
+  transform: translateX(3px);
+}
+.fortis-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+.fortis-btn:disabled {
+  cursor: not-allowed;
+  background: var(--fx-sand);
+  color: var(--fx-stone);
+  box-shadow: none;
+}
+.fortis-btn:disabled::after {
+  opacity: 0.5;
+}
+
+.fortis-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.25rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--fx-hairline-strong);
+  background: transparent;
+  color: var(--fx-espresso);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.fortis-btn-ghost:hover:not(:disabled) {
+  background: var(--fx-porcelain);
+  border-color: rgb(56 46 37 / 0.35);
+}
+
+.fortis-btn:focus-visible,
+.fortis-btn-ghost:focus-visible,
+.fortis-card:focus-visible,
+.fortis-link:focus-visible {
+  outline: 2px solid var(--fx-gold);
+  outline-offset: 3px;
+}
+
+.fortis-link {
+  position: relative;
+  color: var(--fx-stone);
+  transition: color 180ms ease;
+}
+.fortis-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--fx-gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 260ms var(--fx-ease);
+}
+.fortis-link:hover,
+.fortis-link[aria-current="page"] {
+  color: var(--fx-espresso);
+}
+.fortis-link:hover::after,
+.fortis-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Candidate cards --------------------------------------------------------------- */
+.fortis-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.5rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--fx-hairline);
+  background: var(--fx-porcelain);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 220ms var(--fx-ease), box-shadow 220ms ease, border-color 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fortis-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--fx-shadow-lift);
+  border-color: var(--fx-hairline-strong);
+}
+.fortis-card:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.fortis-card[data-selected="true"] {
+  border-color: var(--fx-espresso);
+  box-shadow: 0 0 0 1px var(--fx-espresso), var(--fx-shadow-lift);
+}
+.fortis-card[data-dimmed="true"] .fortis-portrait {
+  filter: saturate(0.6);
+  opacity: 0.75;
+}
+
+/* Heart selection indicator (see components/vote/heart-toggle.css). */
+.fortis-card-heart {
+  position: absolute !important;
+  z-index: 2;
+  top: 0.4rem;
+  right: 0.4rem;
+  pointer-events: none;
+}
+
+.fortis-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background-color: var(--fx-sand-soft);
+  /* Fine diagonal line art for empty portraits. */
+  background-image: repeating-linear-gradient(135deg, rgb(56 46 37 / 0.035) 0 1px, transparent 1px 9px);
+  transition: filter 220ms ease, opacity 220ms ease;
+}
+.fortis-portrait img {
+  transition: transform 500ms var(--fx-ease);
+}
+.fortis-card:hover .fortis-portrait img {
+  transform: scale(1.04);
+}
+
+.fortis-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--fx-stone);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress ---------------------------------------------------------------------- */
+.fortis-progress-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fx-sand);
+  overflow: hidden;
+}
+.fortis-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fx-espresso);
+  transition: width 500ms var(--fx-ease);
+}
+.fortis-progress-fill[data-complete="true"] {
+  background: var(--fx-gold);
+}
+
+/* Dialog ------------------------------------------------------------------------ */
+.fortis-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(56 46 37 / 0.28);
+  backdrop-filter: blur(6px);
+  animation: fortis-fade 200ms ease both;
+}
+@media (min-width: 640px) {
+  .fortis-backdrop {
+    align-items: center;
+  }
+}
+.fortis-dialog {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 92dvh;
+  overflow: auto;
+  background: var(--fx-porcelain);
+  border-radius: 1.25rem 1.25rem 0 0;
+  box-shadow: 0 -10px 40px -20px rgb(56 46 37 / 0.4);
+  animation: fortis-rise 320ms var(--fx-ease) both;
+}
+@media (min-width: 640px) {
+  .fortis-dialog {
+    border-radius: 1.25rem;
+  }
+}
+
+/* Loader ------------------------------------------------------------------------ */
+.fortis-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background-color: var(--fx-ivory);
+  animation: fortis-loader-out 400ms ease 1.6s forwards;
+}
+.fortis-loader-ring {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  animation: fortis-draw 1.4s var(--fx-ease) 0.1s forwards;
+}
+.fortis-loader-mark {
+  opacity: 0;
+  animation: fortis-mark 1.1s var(--fx-ease) 0.35s forwards;
+}
+.fortis-loader-line {
+  height: 1px;
+  width: 0;
+  margin: 1rem auto 0;
+  background: var(--fx-gold);
+  animation: fortis-line 1s var(--fx-ease) 0.6s forwards;
+}
+
+/* Decorative line art ------------------------------------------------------------ */
+.fortis-lineart path,
+.fortis-lineart circle,
+.fortis-lineart line {
+  vector-effect: non-scaling-stroke;
+}
+.fortis-lineart .draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: fortis-draw-long 2.4s var(--fx-ease) 0.3s forwards;
+}
+
+/* Success ----------------------------------------------------------------------- */
+.fortis-confetti {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 12px;
+  border-radius: 1px;
+  opacity: 0;
+  animation: fortis-fall 3.2s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+/* Motion utilities --------------------------------------------------------------- */
+.fortis-enter {
+  animation: fortis-rise 520ms var(--fx-ease) both;
+}
+.fortis-stagger > * {
+  animation: fortis-rise 620ms var(--fx-ease) both;
+}
+.fortis-stagger > *:nth-child(2) { animation-delay: 70ms; }
+.fortis-stagger > *:nth-child(3) { animation-delay: 140ms; }
+.fortis-stagger > *:nth-child(4) { animation-delay: 210ms; }
+.fortis-stagger > *:nth-child(5) { animation-delay: 280ms; }
+
+.fortis-shimmer {
+  background: linear-gradient(90deg, var(--fx-sand-soft) 0%, var(--fx-porcelain) 50%, var(--fx-sand-soft) 100%);
+  background-size: 200% 100%;
+  animation: fortis-shimmer 1.4s linear infinite;
+}
+.fortis-pop {
+  animation: fortis-pop 560ms var(--fx-ease) both;
+}
+
+@keyframes fortis-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fortis-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fortis-mark {
+  from { opacity: 0; transform: translateY(6px); letter-spacing: 0.3em; }
+  to { opacity: 1; transform: translateY(0); letter-spacing: 0.12em; }
+}
+@keyframes fortis-line {
+  to { width: 7rem; }
+}
+@keyframes fortis-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fortis-draw-long {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fortis-loader-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes fortis-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 100vh, 0) rotate(var(--spin, 540deg)); }
+}
+@keyframes fortis-shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes fortis-pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fortis *,
+  .fortis *::before,
+  .fortis *::after,
+  .fortis-loader {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
