@@ -20,22 +20,32 @@ interface Props {
 export function ConfirmDialog({ open, voterName, categories, selections, pending, statusMessage, error, onConfirm, onCancel }: Props) {
   const confirmRef = useRef<HTMLButtonElement>(null);
 
+  // Latest values for the key handler, so the open/close effect below runs only
+  // when the dialog opens or closes (previously it re-ran whenever `pending`
+  // changed, which moved focus behind the dialog mid-submit).
+  const pendingRef = useRef(pending);
+  const onCancelRef = useRef(onCancel);
+  useEffect(() => {
+    pendingRef.current = pending;
+    onCancelRef.current = onCancel;
+  });
+
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    confirmRef.current?.focus();
+    confirmRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !pending) onCancel();
+      if (e.key === "Escape" && !pendingRef.current) onCancelRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
-      previous?.focus?.();
+      previous?.focus?.({ preventScroll: true });
     };
-  }, [open, pending, onCancel]);
+  }, [open]);
 
   if (!open) return null;
 

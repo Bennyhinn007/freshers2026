@@ -30,7 +30,13 @@ const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
 
 /** Celebratory success screen; reads the confirmation kept in this tab only. */
 export function SubmissionConfirmation() {
-  const raw = useSyncExternalStore(subscribe, readStored, () => null);
+  // `undefined` on the server and during hydration: the browser storage has not
+  // been read yet. Rendering "no submission" in that state made it flash
+  // before the thank-you screen.
+  const raw = useSyncExternalStore<string | null | undefined>(subscribe, readStored, () => undefined);
+  if (raw === undefined) {
+    return <div className="fortis-panel mx-auto h-96 max-w-2xl fortis-shimmer" aria-busy="true" aria-label="Loading confirmation" />;
+  }
   let stored: Stored | null = null;
   try {
     stored = raw ? (JSON.parse(raw) as Stored) : null;

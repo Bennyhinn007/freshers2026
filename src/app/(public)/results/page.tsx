@@ -79,7 +79,7 @@ function WinnerCard({ category, index }: { category: CategoryResult; index: numb
                 </span>
               </div>
               <div className="fortis-progress-track mt-1.5">
-                <div className="fortis-progress-fill" data-complete={p.isLeader} style={{ width: `${share}%` }} />
+                <div className="fortis-progress-fill" data-complete={p.isLeader} style={{ "--fx-progress": share / 100 } as React.CSSProperties} />
               </div>
             </li>
           );

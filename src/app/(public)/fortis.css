@@ -169,13 +169,17 @@
 .fortis-btn[data-plain="true"]::after {
   content: none;
 }
-.fortis-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  background: #2c241d;
-  box-shadow: 0 16px 30px -16px rgb(56 46 37 / 0.85);
-}
-.fortis-btn:hover:not(:disabled)::after {
-  transform: translateX(3px);
+/* Hover effects only on devices with a real pointer; on touch screens a tap
+   would otherwise leave the element stuck in its hover state. */
+@media (hover: hover) and (pointer: fine) {
+  .fortis-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #2c241d;
+    box-shadow: 0 16px 30px -16px rgb(56 46 37 / 0.85);
+  }
+  .fortis-btn:hover:not(:disabled)::after {
+    transform: translateX(3px);
+  }
 }
 .fortis-btn:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
@@ -204,9 +208,19 @@
   font-size: 0.95rem;
   transition: background 180ms ease, border-color 180ms ease;
 }
-.fortis-btn-ghost:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) {
+  .fortis-btn-ghost:hover:not(:disabled) {
+    background: var(--fx-porcelain);
+    border-color: rgb(56 46 37 / 0.35);
+  }
+}
+.fortis-btn-ghost:active:not(:disabled) {
   background: var(--fx-porcelain);
-  border-color: rgb(56 46 37 / 0.35);
+}
+.fortis-btn,
+.fortis-btn-ghost,
+.fortis-card {
+  touch-action: manipulation;
 }
 
 .fortis-btn:focus-visible,
@@ -234,14 +248,21 @@
   transform-origin: right;
   transition: transform 260ms var(--fx-ease);
 }
-.fortis-link:hover,
 .fortis-link[aria-current="page"] {
   color: var(--fx-espresso);
 }
-.fortis-link:hover::after,
 .fortis-link[aria-current="page"]::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fortis-link:hover {
+    color: var(--fx-espresso);
+  }
+  .fortis-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 }
 
 /* Candidate cards --------------------------------------------------------------- */
@@ -261,10 +282,15 @@
   transition: transform 220ms var(--fx-ease), box-shadow 220ms ease, border-color 220ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.fortis-card:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--fx-shadow-lift);
-  border-color: var(--fx-hairline-strong);
+@media (hover: hover) and (pointer: fine) {
+  .fortis-card:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--fx-shadow-lift);
+    border-color: var(--fx-hairline-strong);
+  }
+  .fortis-card:hover .fortis-portrait img {
+    transform: scale(1.04);
+  }
 }
 .fortis-card:active:not(:disabled) {
   transform: scale(0.985);
@@ -301,9 +327,7 @@
 .fortis-portrait img {
   transition: transform 500ms var(--fx-ease);
 }
-.fortis-card:hover .fortis-portrait img {
-  transform: scale(1.04);
-}
+
 
 .fortis-chip {
   display: inline-flex;
@@ -323,11 +347,16 @@
   background: var(--fx-sand);
   overflow: hidden;
 }
+/* Animates transform (GPU-composited) instead of width (layout on every frame).
+   The fill fraction comes from the --fx-progress custom property (0..1). */
 .fortis-progress-fill {
   height: 100%;
+  width: 100%;
   border-radius: 999px;
   background: var(--fx-espresso);
-  transition: width 500ms var(--fx-ease);
+  transform: scaleX(var(--fx-progress, 0));
+  transform-origin: left center;
+  transition: transform 520ms var(--fx-ease), background-color 300ms ease;
 }
 .fortis-progress-fill[data-complete="true"] {
   background: var(--fx-gold);
@@ -341,9 +370,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(56 46 37 / 0.28);
-  backdrop-filter: blur(6px);
-  animation: fortis-fade 200ms ease both;
+  background: rgb(56 46 37 / 0.34);
+  animation: fortis-fade 220ms ease both;
 }
 @media (min-width: 640px) {
   .fortis-backdrop {
@@ -358,11 +386,14 @@
   background: var(--fx-porcelain);
   border-radius: 1.25rem 1.25rem 0 0;
   box-shadow: 0 -10px 40px -20px rgb(56 46 37 / 0.4);
-  animation: fortis-rise 320ms var(--fx-ease) both;
+  overscroll-behavior: contain;
+  /* Mobile: bottom sheet sliding up. */
+  animation: fortis-sheet-up 360ms var(--fx-ease) both;
 }
 @media (min-width: 640px) {
   .fortis-dialog {
     border-radius: 1.25rem;
+    animation: fortis-rise 320ms var(--fx-ease) both;
   }
 }
 
@@ -375,6 +406,11 @@
   place-items: center;
   background-color: var(--fx-ivory);
   animation: fortis-loader-out 400ms ease 1.6s forwards;
+}
+/* Set before first paint by the loader's inline script when the intro has
+   already played in this tab, so later full page loads never flash it. */
+html[data-fortis-intro="seen"] .fortis-loader {
+  display: none;
 }
 .fortis-loader-ring {
   stroke-dasharray: 340;
@@ -460,6 +496,10 @@
 }
 @keyframes fortis-loader-out {
   to { opacity: 0; visibility: hidden; }
+}
+@keyframes fortis-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 @keyframes fortis-fall {
   0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }

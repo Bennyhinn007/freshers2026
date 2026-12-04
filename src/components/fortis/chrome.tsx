@@ -4,7 +4,7 @@ import { NavLinks } from "./nav-links";
 
 export function FortisHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--fx-hairline)] bg-[rgb(245_242_235/0.86)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[var(--fx-hairline)] bg-[rgb(245_242_235/0.92)] backdrop-blur-sm">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 sm:h-16">
         <Link href="/" className="flex items-center gap-2 text-[var(--fx-espresso)]" aria-label="FORTIS 2026 home">
           <FortisCrest className="h-7 w-7" />
